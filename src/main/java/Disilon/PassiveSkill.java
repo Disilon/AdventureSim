@@ -1,5 +1,7 @@
 package Disilon;
 
+import static Disilon.Main.game_version;
+
 public class PassiveSkill {
     public ActorStats owner;
     public int lvl;
@@ -71,14 +73,14 @@ public class PassiveSkill {
                 this.bonus = this.base_bonus * (1 + 0.04 * lvl);
                 this.mp_add = this.base_mp_add * (1 + 0.02 * lvl);
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
-                this.bonus2 = Main.game_version >= 1605 ? 1 + (int) (lvl / 10) : 1;
+                this.bonus2 = game_version >= 1605 ? 1 + (int) (lvl / 10) : 1;
             }
             case "Core Boost" -> {
-                if (Main.game_version >= 1638) {
+                if (game_version >= 1638) {
                     this.base_bonus = 0.75;
                     this.bonus = this.base_bonus * (1 + 0.02 * lvl);
                 } else {
-                    if (Main.game_version >= 1573) {
+                    if (game_version >= 1573) {
                         this.base_bonus = 0.6;
                         this.bonus = this.base_bonus * (1 + 0.02 * lvl);
                     } else {
@@ -90,7 +92,7 @@ public class PassiveSkill {
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
             }
             case "HP Boost" -> {
-                if (Main.game_version >= 1580) {
+                if (game_version >= 1580) {
                     this.base_mp_mult = 0.1;
                 } else {
                     this.base_mp_mult = 0.2;
@@ -101,7 +103,7 @@ public class PassiveSkill {
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
             }
             case "Counter Strike" -> {
-                if (Main.game_version >= 1580) {
+                if (game_version >= 1580) {
                     this.base_mp_mult = 0;
                     this.base_mp_add = 0;
                     this.base_bonus = 0.3;
@@ -116,7 +118,7 @@ public class PassiveSkill {
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
             }
             case "Killing Intent" -> {
-                if (Main.game_version >= 1715) {
+                if (game_version >= 1715) {
                     this.base_bonus = 0.5;
                 } else {
                     this.base_bonus = 0.2;
@@ -127,12 +129,36 @@ public class PassiveSkill {
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
             }
             case "Tea Boost" -> {
-                if (Main.game_version >= 1715) {
-                    this.base_bonus = 1;
+                if (game_version >= 1715) {
+                    this.base_bonus = game_version >= 1719 ? 1.2 : 1;
                 } else {
                     this.base_bonus = 0.5;
                 }
                 this.bonus = this.base_bonus * (1 + 0.02 * lvl);
+                this.bonus2 = this.base_bonus2 * (1 + 0.02 * lvl);
+                this.mp_add = this.base_mp_add * (1 + 0.02 * lvl);
+                this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
+            }
+            case "Weapon Mastery" -> {
+                if (game_version >= 1719) {
+                    this.base_bonus = 0.3;
+                    this.bonus2 = 0.03 * lvl;
+                } else {
+                    this.base_bonus = 0.2;
+                    this.bonus2 = 0;
+                }
+                this.bonus = this.base_bonus * (1 + 0.02 * lvl);
+                this.mp_add = this.base_mp_add * (1 + 0.02 * lvl);
+                this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);
+            }
+            case "Patient Counter" -> {
+                if (game_version >= 1719) {
+                    this.base_bonus = 2/3.0;
+                    this.bonus = this.base_bonus * (1 + 0.0125 * lvl);
+                } else {
+                    this.base_bonus = 0.65;
+                    this.bonus = this.base_bonus * (1 + 0.02 * lvl);
+                }
                 this.bonus2 = this.base_bonus2 * (1 + 0.02 * lvl);
                 this.mp_add = this.base_mp_add * (1 + 0.02 * lvl);
                 this.mp_mult = this.base_mp_mult * (1 + 0.02 * lvl);

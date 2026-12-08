@@ -107,6 +107,7 @@ public class Actor extends ActorStats {
             if (b.name.equals("Elemental Buff")) elemental_buff = b.effect;
             if (b.name.equals("Taking Notes")) analyze_buff = b.effect;
         }
+        setMp(mp);
     }
 
     public void tick_buffs(boolean attack) {
@@ -535,12 +536,6 @@ public class Actor extends ActorStats {
         }
         if (passives.get("Core Boost").enabled) {
             core_mult = passives.get("Core Boost").getBonus();
-//            if (game_version == 1682) {
-//                core_mult = passives.get("Core Boost").getBonus()/2;
-//                core_quality = passives.get("Core Boost").getBonus()/2;
-//            } else {
-//                core_mult = passives.get("Core Boost").getBonus();
-//            }
         }
         vampiric += passives.get("Blood Drain").getBonus();
         surv_instinct = passives.get("Survival Instinct").enabled;
@@ -566,9 +561,6 @@ public class Actor extends ActorStats {
         holy_dmg_mult *= 1.0 + passives.get("Divine Boost").getBonus();
         critical_poison = passives.get("Critical Poison").enabled;
         gear_crit += passives.get("Critical Poison").getBonus();
-        if (passives.get("Critical Poison").enabled) {
-//            gear_crit_dmg += 0.2;
-        }
 
         if (cores != null) {
             for (int id : cores.keySet()) {

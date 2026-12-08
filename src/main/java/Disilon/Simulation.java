@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static Disilon.Main.df2;
+import static Disilon.Main.df2p;
 import static Disilon.Main.df4;
 import static Disilon.Main.game_version;
 import static Disilon.Main.minIfNotZero;
@@ -385,7 +386,7 @@ public class Simulation {
                                     player.tick_buffs(false);
                                 }
                             }
-                            player.casting.finish_cast(player);
+                            player.casting.finish_cast(player, false);
                         }
                     } else if (player.casting.delay >= 0) {
                         if (player.casting.progressDelay(player, delta)) {
@@ -442,11 +443,15 @@ public class Simulation {
                             if (!player.last_skill.name.equals("Analyze")) {
                                 player.zone.stats.recordOverkill(enemy, player, base_overkill, extra_reward);
                             }
-                            if (log.contains("enemy_death_stat") && enemy.casting != null) System.out.println(enemy.name +
-                                    " died while " +
-                                    "casting " + enemy.casting.name + " cast time left: " + df4.format(enemy.casting.cast) + " delay left: " + df4.format(enemy.casting.delay) + " at " + df2.format(time));
+                            if (log.contains("enemy_death_stat") && enemy.casting != null) {
+                                System.out.println(enemy.name + " died while " + "casting " + enemy.casting.name + " cast time left: " +
+                                        df4.format(enemy.casting.cast) + " delay left: " + df4.format(enemy.casting.delay) + " at " + df2.format(time) + "s");
+                                System.out.println(player.name + " alive with " + (int) player.hp + " hp(" + df2.format(player.hp/player.getHp_max()*100) +
+                                        "%) " + (int) player.mp + " mp(" + df2.format(player.mp/player.getMp_max()*100) + "%)");
+                            }
                             if (player.target == enemy) player.target = null;
                             enemy.active = false;
+                            enemy.casting = null;
                         }
                         if (enemy.active && enemy.casting != null) {
                             if (enemy.casting.cast > 0) {
@@ -464,13 +469,13 @@ public class Simulation {
                                         }
                                         if (player.passives.get("Patient Counter").enabled && player.hasBuff("Tea")) {
                                             double mp = player.active_skills.get("Drink Tea").calculate_manacost(player);
-                                            mp += player.active_skills.get("Tea Do Ken").calculate_manacost(player);
+                                            mp += player.active_skills.get("Tea Do Ken").calculate_manacost(player); //bugged atm
                                             if (player.mp >= mp) {
                                                 player.check_debuffs();
                                                 player.check_buffs();
                                                 player.active_skills.get("Drink Tea").used++;
                                                 player.active_skills.get("Drink Tea").use(player, time);
-                                                player.active_skills.get("Drink Tea").finish_cast(player);
+                                                player.active_skills.get("Drink Tea").finish_cast(player, false);
                                                 player.active_skills.get("Tea Do Ken").used++;
                                                 double c_dmg = player.active_skills.get("Tea Do Ken").attack(player,
                                                         enemy, 0, time);
@@ -478,8 +483,10 @@ public class Simulation {
                                                     enemy.doDamage(c_dmg);
                                                     if (player.charge > 1) player.remove_charge = true;
                                                 }
-                                                player.active_skills.get("Tea Do Ken").finish_cast(player);
+                                                player.active_skills.get("Tea Do Ken").finish_cast(player, false);
                                                 player.tick_buffs(true);
+                                            } else {
+                                                if (log.contains("skill_enough_mp")) System.out.println("Patient Counter skipped, not enough mp, cost: " + (int) mp);
                                             }
                                         }
                                         if (dmg > 0) {
@@ -495,7 +502,7 @@ public class Simulation {
                                         player.zone.stats.incrementStats(enemy.name, enemy.casting.name, 0,
                                                 0, 0, 1, 0,0);
                                     }
-                                    enemy.casting.finish_cast(enemy);
+                                    enemy.casting.finish_cast(enemy, false);
                                 }
                             } else if (enemy.casting.delay > 0) {
                                 if (enemy.casting.progressDelay(enemy, delta)) {
@@ -523,13 +530,19 @@ public class Simulation {
                         if (player.casting != null && log.contains("player_death_stat")) {
                             System.out.println("Player died while casting " +
                                     player.casting.name + " time left: " + df4.format(player.casting.cast) + " delay left: " + df4.format(player.casting.delay) +
-                                    " at " + df2.format(time));
+                                    " at " + df2.format(time) + "s");
+                            for (int i = 0; i < 9; i++) {
+                                Enemy enemy = player.zone.enemies[i];
+                                if (enemy.active) {
+                                    System.out.println(enemy.name + " alive with " + (int) enemy.hp + " hp(" + df2.format(enemy.hp/enemy.hp_max*100) + "%)");
+                                }
+                            }
                         } else {
                             System.out.println("Player died at " + df2.format(time));
                             for (int i = 0; i < 9; i++) {
                                 Enemy enemy = player.zone.enemies[i];
                                 if (enemy.active) {
-                                    System.out.println(enemy.name + " alive with " + (int) enemy.hp + " hp");
+                                    System.out.println(enemy.name + " alive with " + (int) enemy.hp + " hp(" + df2.format(enemy.hp/enemy.hp_max*100) + "%)");
                                 }
                             }
                         }

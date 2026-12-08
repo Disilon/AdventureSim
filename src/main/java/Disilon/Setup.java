@@ -4,6 +4,7 @@ import Disilon.Equipment.Quality;
 
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class Setup implements Serializable {
     String playerclass;
@@ -91,7 +92,7 @@ public class Setup implements Serializable {
     HashMap<String, Double> research_lvls;
     HashMap<String, Double> research_weight;
     HashMap<String, Double> bestiary;
-    HashMap<Integer, Core> cores;
+    LinkedHashMap<Integer, Core> cores;
     boolean extra_atk_overkill = true;
     boolean extra_atk_backstab_mult = true;
     boolean crit_overkill_reduced = false;
@@ -118,7 +119,7 @@ public class Setup implements Serializable {
         this.research_lvls = new HashMap<>();
         this.research_weight = new HashMap<>();
         this.bestiary = new HashMap<>();
-        this.cores = new HashMap<>();
+        this.cores = new LinkedHashMap<>();
         this.rp_balance = 0;
         this.playerclass = "Rogue";
         this.ml = 218;
@@ -901,11 +902,11 @@ public class Setup implements Serializable {
         this.alchemist_lvl = alchemist_lvl;
     }
 
-    public HashMap<Integer, Core> getCores() {
+    public LinkedHashMap<Integer, Core> getCores() {
         return cores;
     }
 
-    public void setCores(HashMap<Integer, Core> cores) {
+    public void setCores(LinkedHashMap<Integer, Core> cores) {
         this.cores = cores;
     }
 

@@ -528,6 +528,11 @@ public class Enemy extends Actor {
                 base_res = 4500 / base_lvl;
                 base_hit = 6750 / base_lvl;
                 base_speed = 17100 / base_lvl;
+                if (game_version >= 1719) {
+                    base_wind_res = -0.1;
+                } else {
+                    base_wind_res = 0;
+                }
                 skills.enableActive("Stunning Blow",10, SkillMod.Damage);
             }
             case "Red Killer" -> {
@@ -536,6 +541,7 @@ public class Enemy extends Actor {
                 base_exp = 3250000 / base_lvl;
                 if (game_version >= 1695) base_exp /= 1.5;
                 if (game_version >= 1698) base_exp = 1975000 / base_lvl;
+                if (game_version >= 1719) base_exp = 2000000 / base_lvl;
                 base_atk = 7500 / base_lvl;
                 base_def = 5000 / base_lvl;
                 base_int = 5000 / base_lvl;
@@ -543,6 +549,11 @@ public class Enemy extends Actor {
                 base_hit = 9000 / base_lvl;
                 base_speed = 7500 / base_lvl;
                 base_light_res = 0.2;
+                if (game_version >= 1719) {
+                    base_water_res = -0.1;
+                } else {
+                    base_water_res = 0;
+                }
                 skills.enableActive("Extreme Assault",10, SkillMod.Damage);
                 skills.enableActive("Evil Assault",10, SkillMod.Damage);
             }
@@ -671,7 +682,7 @@ public class Enemy extends Actor {
                 return roll < 70 ? active_skills.get("Greedy Slash") : active_skills.get("Absolute Greed");
             }
             case "Red Killer" -> {
-                if (active_skills.get("Extreme Assault").used == 0) {
+                if (active_skills.get("Extreme Assault").used == 0 && (game_version < 1719 || hp == hp_max)) {
                     active_skills.get("Extreme Assault").used++;
                     return active_skills.get("Extreme Assault");
                 } else {

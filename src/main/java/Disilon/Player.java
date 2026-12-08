@@ -878,7 +878,9 @@ public class Player extends Actor {
         if (passives.get("Tsury Finke").available && passives.get("Weapon Mastery").enabled) {
             if (equipment.get("MH") != null && equipment.get("MH").name.equals("Tsury Finke")) {
                 if (!e.name.equals("Squirrel Mage")) {
-                    passives.get("Tsury Finke").gainExpTF(e.base_lvl / 10);
+                    double gain = e.lvl / 10;
+                    gain *= 1 + passives.get("Weapon Mastery").bonus2;
+                    passives.get("Tsury Finke").gainExpTF(gain);
                 }
             }
         }
@@ -1350,7 +1352,7 @@ public class Player extends Actor {
                 skills.enablePassive("Ambush");
                 skills.enableActive("Double Shot");
                 skills.enableActive("Arrow Rain");
-                skills.enableActive("Trap");
+                skills.enableActive("Stun Shot");
             }
             case "Warrior" -> {
                 enableSkills("Squire");

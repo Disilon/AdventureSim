@@ -22,9 +22,12 @@ import java.awt.event.KeyEvent;
 import java.awt.font.TextAttribute;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.PrintStream;
+import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.text.ParseException;
@@ -44,6 +47,7 @@ import static Disilon.Main.df2p;
 import static Disilon.Main.dfm;
 import static Disilon.Main.dfs;
 import static Disilon.Main.equipmentData;
+import static Disilon.Main.log;
 import static Disilon.Player.getTier;
 
 public class UserForm extends JFrame {
@@ -133,6 +137,7 @@ public class UserForm extends JFrame {
     private JSpinner R_spd_bonus;
     private JSpinner Rp_balance;
     private JButton Run;
+    private JButton Run_with_log;
     private JCheckBox SetSetup;
     private JFileChooser fileChooser = null;
     private ButtonGroup Sim_type;
@@ -183,14 +188,14 @@ public class UserForm extends JFrame {
     public HashMap<String, JSpinner> research_l = new HashMap<>(32);
     public HashMap<String, JSpinner> research_w = new HashMap<>(32);
     public HashMap<String, JSpinner> bestiary = new HashMap<>(16);
-    public HashMap<Integer, CoreUI> cores = new HashMap<>(15);
+    public LinkedHashMap<Integer, CoreUI> cores = new LinkedHashMap<>(15);
     public JMenu selected_tab;
     ActionListener itemListener;
     MenuListener menuListener;
     Gson gson = new Gson();
     Font default_font = new Font("Courier", Font.BOLD, 12);
     Font disabled_font = new Font("Courier", Font.BOLD, 12);
-    HashMap<Integer, int[]> core_slaves = new HashMap<>();
+    LinkedHashMap<Integer, int[]> core_slaves = new LinkedHashMap<>();
 
     public class CoreUI {
         public JComboBox name;
@@ -1161,6 +1166,16 @@ public class UserForm extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         SimPanel.add(Update_lvls, gbc);
 
+        Run_with_log = new JButton();
+        Run_with_log.setText("Run once with log");
+        gbc = new GridBagConstraints();
+        gbc.gridx = element_column;
+        gbc.gridy = element_row;
+        element_row++;
+        gbc.insets = new Insets(5, 5, 0, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        SimPanel.add(Run_with_log, gbc);
+
         activeSkillsModel = new SkillTableModel();
         activeSkillsModel.setColumnIdentifiers(new String[]{"Active Skill", "lvl", "exp %"});
         ActiveSkills = new JTable();
@@ -1762,14 +1777,11 @@ public class UserForm extends JFrame {
                                     JOptionPane.WARNING_MESSAGE);
                         }
                         try {
-                            //setup = saveSetup();
                             saveSetup(setup);
                             Main.game_version = (int) Double.parseDouble(setup.gameversion);
                             player = simulation.setupAndRun(setup);
                             loadSkillLvls(setup);
                             showResult();
-//                            Stats.setText(simulation.player.getAllStats());
-//                            Stats.setCaretPosition(0);
                             Result.setCaretPosition(0);
                             Result_details.setCaretPosition(0);
                             Result_lvling.setCaretPosition(0);
@@ -1777,6 +1789,75 @@ public class UserForm extends JFrame {
                             ex.printStackTrace();
                             JOptionPane.showMessageDialog(SetupPanel, "Some field has illegal value!", "Exception",
                                     JOptionPane.WARNING_MESSAGE);
+                        }
+                    }
+                }
+            }
+        });
+        Run_with_log.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (Skill1.getSelectedIndex() == 0) {
+                    JOptionPane.showMessageDialog(SetupPanel, "You need to setup first active skill", "Warning",
+                            JOptionPane.WARNING_MESSAGE);
+                } else {
+                    if (Sim_lvl.isSelected() && ((int) Double.parseDouble(CL.getValue().toString()) >= (int) Double.parseDouble(SimCL.getValue().toString()))) {
+                        JOptionPane.showMessageDialog(SetupPanel,
+                                "You need to setup target CL higher than your current", "Warning",
+                                JOptionPane.WARNING_MESSAGE);
+                    } else {
+                        if (checkSameItemsCombo()) {
+                            JOptionPane.showMessageDialog(SetupPanel,
+                                    "You're using some of your passive skills twice!", "Warning",
+                                    JOptionPane.WARNING_MESSAGE);
+                        }
+                        try {
+                            saveSetup(setup);
+                            Main.game_version = (int) Double.parseDouble(setup.gameversion);
+                            log.clear();
+                            log.add("fight_end");
+                            log.add("death");
+                            log.add("skill_attack");
+                            log.add("skill_cast_start");
+                            log.add("enemy_skill_cast_start");
+                            log.add("debuff_applied");
+                            log.add("debuff_removed");
+                            log.add("buff_applied");
+                            log.add("buff_removed");
+                            log.add("dot_dmg");
+                            log.add("skill_enough_mp");
+                            log.add("enemy_death_stat");
+                            log.add("player_death_stat");
+                            log.add("potions");
+                            PrintStream original = System.out;
+                            ByteArrayOutputStream console_buffer = new ByteArrayOutputStream();
+                            System.setOut(new PrintStream(
+                                    new Main.TeeOutputStream(original, console_buffer), true, "UTF-8"));
+                            setup.sim_type = 1;
+                            setup.simulations = 1;
+                            player = simulation.setupAndRun(setup);
+                            loadSkillLvls(setup);
+                            showResult();
+                            String text = console_buffer.toString("UTF-8");
+                            Result.setCaretPosition(0);
+                            Result_details.setCaretPosition(0);
+                            Result_lvling.setCaretPosition(0);
+                            JTextArea textArea = new JTextArea(50, 90);
+                            textArea.setText(text);
+                            textArea.setLineWrap(true);       // Enable line wrapping
+                            textArea.setWrapStyleWord(true);  // Wrap at word boundaries
+                            textArea.setEditable(false);      // Usually set to read-only for display purposes
+                            JScrollPane scrollPane = new JScrollPane(textArea);
+                            JOptionPane.showMessageDialog(null, scrollPane,
+                                    "Combat log", JOptionPane.INFORMATION_MESSAGE);
+                            log.clear();
+                            System.setOut(original);
+                        } catch (IllegalArgumentException ex) {
+                            ex.printStackTrace();
+                            JOptionPane.showMessageDialog(SetupPanel, "Some field has illegal value!", "Exception",
+                                    JOptionPane.WARNING_MESSAGE);
+                        } catch (UnsupportedEncodingException ex) {
+                            ex.printStackTrace();
                         }
                     }
                 }
@@ -2448,11 +2529,18 @@ public class UserForm extends JFrame {
             if (data.skill3.equals("Fireball")) data.skill3 = "Fire Ball";
             if (data.skill4.equals("Fireball")) data.skill4 = "Fire Ball";
         }
+        if (data.skill1.equals("Trap")) data.skill1 = "Stun Shot";
+        if (data.skill2.equals("Trap")) data.skill2 = "Stun Shot";
+        if (data.skill3.equals("Trap")) data.skill3 = "Stun Shot";
+        if (data.skill4.equals("Trap")) data.skill4 = "Stun Shot";
         if (data.passives_lvls.containsKey("Buff Mastery")) {
             data.passives_lvls.put("Bless Mastery", data.passives_lvls.get("Buff Mastery"));
         }
         if (data.actives_lvls.containsKey("Fireball")) {
             data.actives_lvls.put("Fire Ball", data.actives_lvls.get("Fireball"));
+        }
+        if (data.actives_lvls.containsKey("Trap")) {
+            data.actives_lvls.put("Stun Shot", data.actives_lvls.get("Trap"));
         }
         if (data.stats != null) {
             data.result_skills = data.stats + "\n" + data.result_skills;
@@ -2470,14 +2558,26 @@ public class UserForm extends JFrame {
             data.crafting_lvl = 0;
             data.alchemy_lvl = 0;
         }
-        if (data.playerclass.equals("Holy Archer") && !data.passives_lvls.containsKey("Holy Archer")) {
-            data.passives_lvls.put("Holy Archer", data.cl);
+        if (!data.passives_lvls.containsKey("Holy Archer")) {
+            if (data.playerclass.equals("Holy Archer")) {
+                data.passives_lvls.put("Holy Archer", data.cl);
+            } else {
+                data.passives_lvls.put("Holy Archer", 0.0);
+            }
         }
-        if (data.playerclass.equals("Ninja") && !data.passives_lvls.containsKey("Ninja")) {
-            data.passives_lvls.put("Ninja", data.cl);
+        if (!data.passives_lvls.containsKey("Ninja")) {
+            if (data.playerclass.equals("Ninja")) {
+                data.passives_lvls.put("Ninja", data.cl);
+            } else {
+                data.passives_lvls.put("Ninja", 0.0);
+            }
         }
-        if (data.playerclass.equals("Tea Rogue") && !data.passives_lvls.containsKey("Tea Rogue")) {
-            data.passives_lvls.put("Tea Rogue", data.cl);
+        if (!data.passives_lvls.containsKey("Tea Rogue")) {
+            if (data.playerclass.equals("Tea Rogue")) {
+                data.passives_lvls.put("Tea Rogue", data.cl);
+            } else {
+                data.passives_lvls.put("Tea Rogue", 0.0);
+            }
         }
     }
 
@@ -2778,7 +2878,8 @@ public class UserForm extends JFrame {
         CoreUI c = new CoreUI();
         String[] weapon_cores = {"None", "Slime", "Goblin", "Devil", "Lamia", "Fire Lizard", "Blood Lizard", "Asura"};
         String[] armor_cores = {"None", "Imp", "Ghoul", "Wraith", "Shinigami", "Astaroth", "Amon",
-                "Shax", "Dagon", "Tyrant", "Fairy", "Raum", "Tree Golem", "Empress", "Dark Reaper"};
+                "Shax", "Dagon", "Tyrant", "Fairy", "Raum", "Tree Golem", "Empress", "Dark Reaper",
+                "Mammon", "Gargoyle", "Red Killer"};
         String[] acc_cores = {"None", "Tengu", "Akuma", "Squirrel Mage", "Gloom Flower"};
 
         String[] types = {"None"};
@@ -3015,6 +3116,13 @@ public class UserForm extends JFrame {
             core.name.setVisible(core.enabled);
             core.grade.setVisible(core.enabled);
             core.lvl.setVisible(core.enabled);
+        }
+        if (MH_name.getSelectedItem() != null && MH_name.getSelectedItem().toString().equals("Tsury Finke")) {
+            MH_tier.setVisible(false);
+            MH_lvl.setVisible(false);
+        } else {
+            MH_tier.setVisible(true);
+            MH_lvl.setVisible(true);
         }
     }
 

@@ -195,8 +195,8 @@ public class SkillData {
         addActive("Bash", 1, 103.5, 126.5, 1, 10, 1.2, 1.1, Scaling.atk, Element.phys, false,
                 false);
         active_skills.get("Bash").addDebuff("Defense Break", 3, 0.2);
-        addActive("Trap", 1, 90, 110, 1.0, 0, 1,1.0, Scaling.intel, Element.magic, false, false);
-        active_skills.get("Trap").addDebuff("Stun", 0, 2.5);
+        addActive("Stun Shot", 1, 90, 110, 1.0, 0, 1,1.0, Scaling.intel, Element.magic, false, false);
+        active_skills.get("Stun Shot").addDebuff("Stun", 0, 2.5);
         addActive("Steal", 1, 81, 99, 1, 12, 1, 1, Scaling.atk,
                 Element.phys, false, false);
         addActive("Attack", 1, 90, 110, 1, 0, 1, 1, Scaling.atk, Element.phys, false,

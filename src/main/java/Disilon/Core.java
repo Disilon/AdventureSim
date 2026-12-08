@@ -76,7 +76,7 @@ public class Core {
                 case "Dagon" -> {
                     actor.gear_water += bonus * m;
                 }
-                case "Shinigami" -> {
+                case "Shinigami", "Red Killer" -> {
                     actor.gear_dark += bonus * m;
                 }
                 case "Astaroth" -> {
@@ -85,13 +85,13 @@ public class Core {
                 case "Raum" -> {
                     actor.gear_no_elem += bonus * m;
                 }
-                case "Tyrant" -> {
+                case "Tyrant", "Mammon" -> {
                     actor.gear_def += bonus * m;
                 }
                 case "Amon" -> {
                     actor.gear_res += bonus * m;
                 }
-                case "Shax" -> {
+                case "Shax", "Gargoyle" -> {
                     actor.gear_speed += bonus * m;
                 }
                 case "Fairy" -> {
@@ -139,6 +139,9 @@ public class Core {
             case "Fire Lizard" -> 1;
             case "Blood Lizard" -> 1;
             case "Squirrel Mage" -> 1;
+            case "Mammon" -> 60 * 2.5;
+            case "Gargoyle" -> 60 * 2.5;
+            case "Red Killer" -> 40 * 2.5;
             default -> {
                 yield isFlat() ? 60 : 1;
             }
@@ -161,6 +164,9 @@ public class Core {
             case "Blood Lizard" -> 70*1.25;
             case "Devil" -> 100;
             case "Squirrel Mage" -> game_version >= 1681 ? 160 : (game_version >= 1680 ? 140 : 70);
+            case "Mammon" -> 24000 * 2.5;
+            case "Gargoyle" -> 24000 * 2.5;
+            case "Red Killer" -> 19200 * 2.5;
             default -> {
                 yield isFlat() ? 24000 : 70;
             }
@@ -289,12 +295,12 @@ public class Core {
             case "Ghoul" -> "Earth " + df2.format(bonus);
             case "Wraith" -> "Wind " + df2.format(bonus);
             case "Dagon" -> "Water " + df2.format(bonus);
-            case "Shinigami" -> "Dark " + df2.format(bonus);
+            case "Shinigami", "Red Killer" -> "Dark " + df2.format(bonus);
             case "Astaroth" -> "Light " + df2.format(bonus);
             case "Raum" -> "Non elem " + df2.format(bonus);
-            case "Tyrant" -> "Def " + df2.format(bonus);
+            case "Tyrant", "Mammon" -> "Def " + df2.format(bonus);
             case "Amon" -> "Res " + df2.format(bonus);
-            case "Shax" -> "Speed " + df2.format(bonus);
+            case "Shax", "Gargoyle" -> "Speed " + df2.format(bonus);
             case "Fairy" -> "Hit " + df2.format(bonus);
             case "Tree Golem" -> "HP " + df2.format(bonus);
             case "Dark Reaper" -> "All stats " + df2.format(bonus);

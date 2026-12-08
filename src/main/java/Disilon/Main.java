@@ -6,6 +6,7 @@ import com.google.gson.stream.JsonReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.format.DecimalStyle;
@@ -20,7 +21,7 @@ import java.util.Random;
 import java.util.Vector;
 
 public class Main {
-    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715));
+    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719));
     public static boolean balance1 = true;
     public static boolean balance2 = true;
     public static boolean balance3 = false;
@@ -50,17 +51,20 @@ public class Main {
 //        log.add("fight_end");
 //        log.add("death");
 //        log.add("skill_attack");
+//        log.add("skill_enough_mp");
 //        log.add("skill_cast_start");
 //        log.add("enemy_skill_cast_start");
 //        log.add("skill_use");
+//        log.add("potions");
 //        log.add("enemy_death_stat");
 //        log.add("player_death_stat");
 //        log.add("debuff_applied");
 //        log.add("debuff_removed");
 //        log.add("buff_duration");
+//        log.add("buff_applied");
 //        log.add("buff_removed");
 //        log.add("dot_dmg");
-//        log.add("skill_enough_mp");
+
 //        log.add("research");
         try {
             UserForm uf = new UserForm("Adventure sim " + getVersionFromManifest());
@@ -219,5 +223,28 @@ public class Main {
         map.putIfAbsent(key1, new HashMap<>());
         HashMap<String, Double> innerMap = map.get(key1);
         innerMap.put(key2, innerMap.getOrDefault(key2, 0.0) + value);
+    }
+
+    public static class TeeOutputStream extends OutputStream {
+        private final OutputStream a;
+        private final OutputStream b;
+
+        public TeeOutputStream(OutputStream a, OutputStream b) {
+            this.a = a;
+            this.b = b;
+        }
+
+        @Override public void write(int c) throws IOException {
+            a.write(c);
+            b.write(c);
+        }
+        @Override public void write(byte[] buf, int off, int len) throws IOException {
+            a.write(buf, off, len);
+            b.write(buf, off, len);
+        }
+        @Override public void flush() throws IOException {
+            a.flush();
+            b.flush();
+        }
     }
 }

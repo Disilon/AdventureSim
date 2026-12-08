@@ -254,6 +254,52 @@ public class ActiveSkill {
                 } else {
                     base_cast = 0.8;
                 }
+                if (game_version >= 1719) {
+                    base_buff_bonus = 0.45;
+                } else {
+                    base_buff_bonus = 0.35;
+                }
+            }
+            case "Celestial Arrow" -> {
+                if (game_version >= 1719) {
+                    base_hit = 1.2;
+                } else {
+                    base_hit = 1;
+                }
+            }
+            case "Celestial Ray" -> {
+                if (game_version >= 1719) {
+                    base_min = 920*0.9;
+                    base_max = 920*1.1;
+                } else {
+                    base_min = 999*0.9;
+                    base_max = 999*1.1;
+                }
+            }
+            case "Tea Do Ken" -> {
+                if (game_version >= 1719) {
+                    base_min = 725*0.9;
+                    base_max = 725*1.1;
+                } else {
+                    base_min = 750*0.9;
+                    base_max = 750*1.1;
+                }
+            }
+            case "Extreme Assault" -> {
+                if (game_version >= 1719) {
+                    base_cast = 0.1;
+                    base_delay = 3;
+                } else {
+                    base_cast = 1;
+                    base_delay = 6;
+                }
+            }
+            case "Wait Patiently" -> {
+                if (game_version >= 1719) {
+                    base_cast = 0.4;
+                } else {
+                    base_cast = 0.5;
+                }
             }
         }
     }
@@ -318,6 +364,9 @@ public class ActiveSkill {
                 target.zone.stats.speed_mult_sum += speed_mult;
                 target.zone.stats.speed_mult_count += 1;
             }
+//            if (target.passives.get("Patient Counter").enabled) {
+//                speed_mult = 0.75;
+//            }
         }
         cast = 3 * speed_mult * attacker.cast_speed_mult * cast_mult + target.stealthDelay() + attacker.freezeDelay();
         if (attacker.ambushing) cast = max(0.0, cast - 5);
@@ -432,10 +481,11 @@ public class ActiveSkill {
     }
 
     public double calculate_manacost(Actor actor) {
+        if (name.equals("Wait Patiently")) return 0;
         double cost = (mp * mp_mult + mp_additive) * actor.p_mp_cost_mult + actor.p_mp_cost_add;
         cost *= actor.mp_cost_mult * Math.max(0.2, actor.core_manacost);
-//        if (element == Element.water) cost *= 1 - Math.ceil(actor.finke_bonus * 100) * 0.01;
-        if (element == Element.water) cost *= 1 - actor.finke_bonus;
+        if (element == Element.water) cost *= Math.pow(Math.max(0.2, 1 - actor.finke_bonus), 2); //atm TF is applied twice
+//        if (element == Element.water) cost -= actor.finke_bonus * 2; //atm TF is applied twice
 //        System.out.println(cost);
         return cost;
     }
@@ -446,7 +496,7 @@ public class ActiveSkill {
         actor.setMp(actor.mp - cost);
     }
 
-    public void finish_cast(Actor actor) {
+    public void finish_cast(Actor actor, boolean free) {
         if (actor.lvling) {
             ActiveSkill s = this;
             if (potion_skills.contains(name)) {
@@ -486,7 +536,7 @@ public class ActiveSkill {
             actor.check_buffs();
         }
         actor.tick_debuffs();
-        pay_manacost(actor);
+        if (!free) pay_manacost(actor);
     }
 
     public void addDebuff(String name, double duration, double dmg) {
@@ -701,19 +751,22 @@ public class ActiveSkill {
             case "Drink Tea":
                 double eff = min / 100;
                 eff *= 1 + attacker.passives.get("Tea Boost").getBonus();
-                if (log.contains("skill_attack")) {
-                    System.out.println("Drank tea for " + df2.format(eff * 100) + "% hp/mp");
-                }
                 if (game_version < 1715) {
                     attacker.setHp(attacker.hp + attacker.getHp_max() * eff);
                     attacker.setMp(attacker.mp + attacker.getMp_max() * eff); //bugged for now
+                    if (log.contains("skill_attack")) {
+                        System.out.println("Drank tea for " + df2.format(eff * 100) + "% hp/mp");
+                    }
                     eff *= attacker.passives.get("Patient Counter").getBonus(1.0);
                 } else {
-                    eff *= attacker.passives.get("Patient Counter").getBonus(1.0);
                     attacker.setHp(attacker.hp + attacker.getHp_max() * 0.05); //isn't affected by scaling
                     attacker.setMp(attacker.mp + attacker.getMp_max() * eff);
+//                    eff *= attacker.passives.get("Patient Counter").getBonus(1.0); //todo: check this
+                    if (log.contains("skill_attack")) {
+                        System.out.println("Drank tea for " + df2.format(eff * 100) + "% mp and " + df2.format(eff * 400) + "% damage buff");
+                    }
                 }
-                attacker.buffs.add(new Buff("Charge Up", 1, eff * 3));
+                attacker.buffs.add(new Buff("Charge Up", 1, eff * 4));
                 attacker.check_buffs();
                 attacker.remove_buff("Tea");
                 break;
@@ -802,8 +855,8 @@ public class ActiveSkill {
             }
             return 0;
         }
-        if (defender.casting != null && defender.casting.name.equals("Charge Up") && defender.kyrie > 0) return 0;
-        if (defender.casting != null && defender.casting.name.equals("Brew Tea") && defender.casting.cast > 0) return 0;
+        if (defender.casting != null && defender.casting.name.equals("Charge Up") && defender.kyrie > 0) return 0.01;
+        if (defender.casting != null && defender.casting.name.equals("Brew Tea") && defender.casting.cast > 0) return 0.01;
         double total = 0;
         double true_sight = attacker.passives.get("True Sight").getBonus();
         double hit_chance = (1 - attacker.smoked) * attacker.getHit() * this.hit / defender.getSpeed() / 1.2;
@@ -816,9 +869,6 @@ public class ActiveSkill {
         }
         if (defender.hide_bonus > 0 && name.equals("Bloody Slash")) {
             dmg_mult3 *= 2;
-        }
-        if (attacker.last_skill != null && attacker.last_skill.name.equals("Drink Tea") && name.equals("Tea Do Ken")) {
-            dmg_mult3 *= 1.2;
         }
         hit_chance = max(0.05, hit_chance / defender.getDodge_mult());
         hit_chance = Math.min(hit_chance, 1);
@@ -974,6 +1024,10 @@ public class ActiveSkill {
                 if (attacker.multi_arrows > 0) dmg_mult *= attacker.multi_arrows;
                 dmg_mult *= (1 - attacker.set_training);
                 atk *= enrage_mult;
+                dmg_mult *= attacker.passives.get("Patient Counter").getBonus(1.0);
+                if (attacker.last_skill != null && attacker.last_skill.name.equals("Drink Tea") && name.equals("Tea Do Ken")) {
+                    dmg_mult3 *= 1.2;
+                }
                 int calc_hits = overwrite_hits > 0 ? overwrite_hits : hits;
                 if (this.name.equals("Dispel")) {
                     calc_hits = defender.buff_count();
@@ -994,7 +1048,6 @@ public class ActiveSkill {
                     if (weapon_required != null && !weapon_required.equals(attacker.weapon_type)) {
                         dmg *= 0.7;
                     }
-                    dmg *= attacker.passives.get("Patient Counter").getBonus(1.0);
 //                    double armor_factor = Math.pow(Math.min(1, dmg * atk_c / def / 1000), 0.8);
 //                    dmg =
 //                            ((dmg * atk_c) / (Math.pow(def, 0.7) + 100) * armor_factor * 0.95) * Math.pow(1.1,
@@ -1059,7 +1112,7 @@ public class ActiveSkill {
             }
             if (log.contains("skill_attack")) {
                 System.out.println(attacker.name + " missed with " + this.name +
-                        " at " + defender.name + " at " + df2.format(time) + "s");
+                        " at " + defender.name + " at " + df2.format(time) + "s hit chance " + df2.format(hit_chance*100) + "%");
             }
         }
         if (total > 0 && !name.equals("Mark Target")) defender.remove_mark();
@@ -1301,7 +1354,7 @@ public class ActiveSkill {
             defender.applyDebuff(debuff, duration, dmg, effect);
             if (debuff.equals("Stun")) stun = true;
             if (log.contains("debuff_applied")) {
-                String str = debuff + " was applied to " + name + " duration = " + duration;
+                String str = debuff + " was applied to " + defender.name + " duration = " + duration;
                 if (dmg > 0) str += " dmg = " + (int) dmg;
                 if (effect > 0) str += " effect = " + df2.format(effect);
                 System.out.println(str + " chance = " + df2.format(hit_chance * 100) + "%");
@@ -1309,7 +1362,7 @@ public class ActiveSkill {
 
         } else {
             if (log.contains("debuff_applied")) {
-                String str = debuff + " was resisted by " + name;
+                String str = debuff + " was resisted by " + defender.name;
                 System.out.println(str + " chance = " + df2.format(hit_chance * 100) + "%");
             }
         }

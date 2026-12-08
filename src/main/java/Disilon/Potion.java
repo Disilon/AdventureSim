@@ -4,6 +4,7 @@ import java.util.Vector;
 
 import static Disilon.Main.df2;
 import static Disilon.Main.game_version;
+import static Disilon.Main.log;
 
 public class Potion {
     Player owner;
@@ -37,7 +38,12 @@ public class Potion {
             switch (type_id) {
                 case 1 -> {
                     if (player.hp < player.getHp_max() * threshold / 100) {
-                        player.setHp(player.hp + hp_gain() * player.getPotion_effect(true));
+                        double gain = hp_gain() * player.getPotion_effect(true);
+                        if (log.contains("potions")) {
+                            String current = df2.format(player.hp / player.getHp_max() * 100);
+                            System.out.println(player.name + " used " + type + " T" + getTier() + " potion at " + current + "% for " + gain + " hp");
+                        }
+                        player.setHp(player.hp + gain);
                         cooldown = hp_cd();
                         used++;
                         count--;
@@ -45,7 +51,12 @@ public class Potion {
                 }
                 case 2 -> {
                     if (player.mp < player.getMp_max_no_buffs() * threshold / 100) {
-                        player.setMp(player.mp + mp_gain() * player.getPotion_effect(false));
+                        double gain = mp_gain() * player.getPotion_effect(false);
+                        if (log.contains("potions")) {
+                            String current = df2.format(player.mp / player.getMp_max_no_buffs() * 100);
+                            System.out.println(player.name + " used " + type + " T" + getTier() + " potion at " + current + "% for " + gain + " mp");
+                        }
+                        player.setMp(player.mp + gain);
                         cooldown = mp_cd();
                         used++;
                         count--;
