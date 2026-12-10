@@ -988,18 +988,41 @@ public class Player extends Actor {
 
     public void research(String name, double time) {
         int old_lvl = research_lvls.getOrDefault(name, 0.0).intValue();
-        int new_lvl = (int) (research_lvls.getOrDefault(name, 0.0) + time / research_time(name));
+        double new_lvl_d = research_lvls.getOrDefault(name, 0.0) + time / research_time(name);
+        int new_lvl = (int) new_lvl_d;
         if (name.equals("Research slot")) {
             if (new_lvl > old_lvl && research_weight.getOrDefault(name, 0.0) > 0) {
                 research_weight.put(name, research_weight.getOrDefault(name, 0.0) * 3); //we don't want to chain slots
             }
         }
+        double max = maxResearchLvl(name);
         if (new_lvl > old_lvl) {
             decide_research = true;
             apply_research_effects();
 //            System.out.println(name + " new_lvl=" + new_lvl);
         }
-        research_lvls.put(name, research_lvls.getOrDefault(name, 0.0) + time / research_time(name));
+        if (new_lvl_d > max) {
+            research_lvls.put(name, max);
+        } else {
+            research_lvls.put(name, new_lvl_d);
+        }
+    }
+
+    public void test_research(double time) {
+        double r_spd = 1 + 0.01 * research_lvls.getOrDefault("Research spd", 0.0).intValue();
+        r_spd *= 1 + r_spd_bonus;
+        for (int i = 0; i < 1000; i++) {
+            research("Research spd", time * r_spd / 1000);
+            r_spd = 1 + 0.01 * research_lvls.getOrDefault("Research spd", 0.0).intValue();
+            r_spd *= 1 + r_spd_bonus;
+        }
+        for (String rn : research_lvls.keySet()) {
+            if (!rn.equals("Research spd") && !rn.contains("God ")) {
+                for (int i = 0; i < 1000; i++) {
+                    research(rn, time * r_spd / 1000);
+                }
+            }
+        }
     }
 
     public double research_time(String name) {

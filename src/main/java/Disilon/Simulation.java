@@ -51,6 +51,12 @@ public class Simulation {
         return run();
     }
 
+    public Player runTestResearch(Setup setup, double hours) {
+        player = new Player(setup);
+        player.test_research(hours * 3600);
+        return player;
+    }
+
     public Player run() {
         long startTime = System.nanoTime();
         ActiveSkill skill1 = player.skill1;

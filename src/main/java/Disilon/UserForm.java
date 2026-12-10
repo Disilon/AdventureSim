@@ -138,6 +138,8 @@ public class UserForm extends JFrame {
     private JSpinner Rp_balance;
     private JButton Run;
     private JButton Run_with_log;
+    private JButton Run_research;
+    private JButton Hide_left;
     private JCheckBox SetSetup;
     private JFileChooser fileChooser = null;
     private ButtonGroup Sim_type;
@@ -597,13 +599,23 @@ public class UserForm extends JFrame {
         SkillPanel.add(SkillSwitch3_4, gbc);
 
         element_row++;
-        final JLabel label3 = new JLabel();
-        label3.setText("Passive skills:");
+
+        Hide_left = new JButton();
+        Hide_left.setText("<< Hide left");
         gbc = new GridBagConstraints();
         gbc.gridx = 1;
         gbc.gridy = element_row;
-        gbc.gridwidth = 6;
-        gbc.insets = new Insets(10, 5, 0, 5);
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        SkillPanel.add(Hide_left, gbc);
+
+        final JLabel label3 = new JLabel();
+        label3.setText("Passive skills:");
+        gbc = new GridBagConstraints();
+        gbc.gridx = 2;
+        gbc.gridy = element_row;
+        gbc.gridwidth = 5;
+        gbc.insets = new Insets(5, 5, 0, 5);
         SkillPanel.add(label3, gbc);
         element_row++;
         Pskill1 = new JComboBox();
@@ -1460,7 +1472,19 @@ public class UserForm extends JFrame {
             row = addResearch(name, 3, row);
         }
 
+        Run_research = new JButton();
+        Run_research.setText("Run all research for 240h");
+        gbc = new GridBagConstraints();
+        gbc.gridx = 3;
+        gbc.gridy = row;
+        gbc.gridwidth = 3;
+        element_row++;
+        gbc.insets = new Insets(5, 5, 0, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        LeftPanel.add(Run_research, gbc);
+
         LeftPane = new JScrollPane(LeftPanel);
+        LeftPane.setMinimumSize(new Dimension(590, 50));
         LeftPane.setPreferredSize(new Dimension(590, 575));
         LeftPane.getVerticalScrollBar().setUnitIncrement(16);
         LeftPane.getHorizontalScrollBar().setUnitIncrement(16);
@@ -1626,19 +1650,21 @@ public class UserForm extends JFrame {
                     info.append("<tr><th colspan=\"3\">");
                     info.append("Lvls will be updated:</p>");
                     info.append("</th></tr>");
-                    info.append("<tr><td colspan=\"3\">");
-                    info.append("Milestone exp:");
-                    info.append("</td></tr>");
-                    info.append("<tr>");
-                    info.append("<td style=\"width:45%;height:10px;\">");
-                    info.append(dfm.format(Milestone.getValue())).append("%");
-                    info.append("</td>");
-                    info.append("<td style=\"width:10%;height:10px;\">");
-                    info.append("->");
-                    info.append("</td>");
-                    info.append("<td style=\"width:45%;height:10px;\">");
-                    info.append(dfm.format(player.milestone_exp_mult * 100)).append("%");
-                    info.append("</td>");
+                    if (Double.parseDouble(Milestone.getValue().toString()) != player.milestone_exp_mult * 100) {
+                        info.append("<tr><td colspan=\"3\">");
+                        info.append("Milestone exp:");
+                        info.append("</td></tr>");
+                        info.append("<tr>");
+                        info.append("<td style=\"width:45%;height:10px;\">");
+                        info.append(dfm.format(Milestone.getValue())).append("%");
+                        info.append("</td>");
+                        info.append("<td style=\"width:10%;height:10px;\">");
+                        info.append("->");
+                        info.append("</td>");
+                        info.append("<td style=\"width:45%;height:10px;\">");
+                        info.append(dfm.format(player.milestone_exp_mult * 100)).append("%");
+                        info.append("</td>");
+                    }
 
                     info.append("<tr style=\"height:10px;\"><td colspan=\"3\">");
                     info.append("CL:");
@@ -1791,6 +1817,32 @@ public class UserForm extends JFrame {
                                     JOptionPane.WARNING_MESSAGE);
                         }
                     }
+                }
+            }
+        });
+        Run_research.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                runTestResearch(240);
+            }
+        });
+        Hide_left.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (LeftPane.isVisible()) {
+                    LeftPane.setVisible(false);
+                    LeftPane.setPreferredSize(new Dimension(0, 0));
+                    LeftPane.setMinimumSize(new Dimension(0, 0));
+                    Dimension d = getSize();
+                    setSize(new Dimension(d.width - 550, d.height));
+                    revalidate();   // re-runs the layout manager
+                } else {
+                    LeftPane.setVisible(true);
+                    LeftPane.setMinimumSize(new Dimension(590, 50));
+                    LeftPane.setPreferredSize(new Dimension(590, 575));
+                    Dimension d = getSize();
+                    setSize(new Dimension(d.width + 550, d.height));
+                    revalidate();   // re-runs the layout manager
                 }
             }
         });
@@ -3131,6 +3183,93 @@ public class UserForm extends JFrame {
         if (data.passives_lvls.containsKey(sel)) {
             double lvl = ((int) Double.parseDouble(CL.getValue().toString()) + Double.parseDouble(CL_p.getValue().toString()) / 100);
             data.passives_lvls.put(sel, lvl);
+        }
+    }
+
+    private void runTestResearch(double hours) {
+        try {
+            saveSetup(setup);
+            Main.game_version = (int) Double.parseDouble(setup.gameversion);
+            player = simulation.runTestResearch(setup, hours);
+            StringBuilder info = new StringBuilder("<html>");
+            info.append("<style>table, th, td {border-style: hidden;text-align:center;}</style>");
+            info.append("<body><table style=\"width:100%;\">");
+//                    info.append("<tr><th colspan=\"3\">");
+//                    info.append("All researches sim for 240h:</p>");
+//                    info.append("</th></tr>");
+            for (String r : getAllResearches()) {
+                double ol = player.research_old_lvls.getOrDefault(r, 0.0);
+                double nl = player.research_lvls.getOrDefault(r, 0.0);
+                double diff = nl - ol;
+                if (nl > ol) {
+                    info.append("<tr style=\"height:10px;\">");
+                    info.append("<td>");
+                    info.append(r);
+                    info.append("</td>");
+                    info.append("<td>");
+                    info.append((int) ol).append(" (");
+                    info.append(df2.format((ol - (int) ol) * 100)).append("%)");
+                    info.append("</td>");
+                    info.append("<td>");
+                    info.append("->");
+                    info.append("</td>");
+                    info.append("<td>");
+                    info.append((int) nl).append(" (");
+                    info.append(df2.format((nl - (int) nl) * 100)).append("%)");
+                    info.append("</td>");
+                    info.append("<td>");
+                    info.append("=");
+                    info.append("</td>");
+                    info.append("<td>");
+                    info.append(df2.format(diff));
+                    info.append("</td>");
+                }
+            }
+            info.append("</table>");
+            info.append("</body>");
+            info.append("</html>");
+
+            Result_lvling.setText("");
+            JButton changeButton = new JButton("Sim for different time interval");
+            Object[] options = {changeButton, "OK"};
+            JOptionPane pane = new JOptionPane(
+                    info,
+                    JOptionPane.PLAIN_MESSAGE,
+                    JOptionPane.DEFAULT_OPTION,
+                    null,
+                    options,
+                    options[1] // default focused button = OK
+            );
+            JDialog dialog = pane.createDialog("Research only sim for " + (int) hours + "h");
+
+            changeButton.addActionListener(e -> {
+                dialog.dispose(); // close current dialog
+                String input = JOptionPane.showInputDialog(
+                        null,
+                        "Enter sim duration, in hours:",
+                        "Parameters",
+                        JOptionPane.QUESTION_MESSAGE
+                );
+                if (input != null && !input.trim().isEmpty()) {
+                    try {
+                        int newValue = Integer.parseInt(input.trim());
+                        runTestResearch(newValue); // re-run with new parameters
+                    } catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(null,
+                                "Invalid number: " + input,
+                                "Error", JOptionPane.ERROR_MESSAGE);
+                        runTestResearch(240); // retry with old value
+                    }
+                } else {
+                    runTestResearch(240); // user cancelled — just reopen
+                }
+            });
+            dialog.setVisible(true);
+            dialog.dispose();
+        } catch (IllegalArgumentException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(SetupPanel, "Some field has illegal value!", "Exception",
+                    JOptionPane.WARNING_MESSAGE);
         }
     }
 }

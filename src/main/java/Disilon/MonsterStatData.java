@@ -422,7 +422,7 @@ public class MonsterStatData {
             case "Gloom Flower" -> 800;
             case "Mammon" -> 2250/1.2;
             case "Gargoyle" -> 2400/1.2;
-            case "Red Killer" -> 2500/1.2;
+            case "Red Killer" -> 2700/1.2;
             case "Squirrel Mage" -> game_version < 1621 ? 2000 : (game_version < 1622 ? 3000 : 2500);
             default -> 0;
         };
