@@ -7,6 +7,7 @@ import java.util.Map;
 import static Disilon.Main.df2;
 import static Disilon.Main.df2p;
 import static Disilon.Main.df4;
+import static Disilon.Main.dfe;
 import static Disilon.Main.game_version;
 import static Disilon.Main.minIfNotZero;
 import static Disilon.Main.minTickTime;
@@ -31,6 +32,7 @@ public class Simulation {
     String skills_info = "";
     String result_info = "";
     String lvling_info = "";
+    String short_info = "";
 
     public Simulation() {
     }
@@ -108,6 +110,7 @@ public class Simulation {
         StringBuilder result = new StringBuilder();
         StringBuilder skills_log = new StringBuilder();
         StringBuilder lvling_log = new StringBuilder();
+        StringBuilder short_result = new StringBuilder();
         player.setHp(player.getHp_max());
         player.setMp(player.getMp_max());
         player.debuffs.clear();
@@ -677,17 +680,22 @@ public class Simulation {
         max_time /= time_mult;
         double exph = (exp / (total_time + death_time) * 3600);
         double exp_total_bonus = player.getExpMult(1) * (1 + 0.005 * player.getEnemyMinLvl());
+        short_result.append(player.zone.name()).append(" Exp/h ").append(dfe.format(exph));
+        short_result.append("; RP/h ").append(dfe.format((player.zone.stats.gained_rp / total_time * 3600)));
         result.append("Exp/h: ").append(shorthand(exph)).append(" (");
         result.append(df2.format(exp_total_bonus * 100)).append("%; ");
         result.append(shorthand(base_exp / (total_time + death_time) * 3600)).append(" at 100%)\n");
+        double total_potions_per_h = 0;
         for (int i = 0; i < 3; i++) {
             if (player.potions[i] != null) {
                 result.append(player.potions[i].getRecordedData(total_time + death_time));
+                total_potions_per_h += player.potions[i].used / (total_time + death_time) * 3600;
             }
         }
         if (player.total_potions_thrown > 0) {
             result.append("Combat p. used: ").append(player.total_potions_thrown).append(", per hour: ");
             result.append((int) (player.total_potions_thrown / (total_time + death_time) * 3600));
+            total_potions_per_h += player.total_potions_thrown / (total_time + death_time) * 3600;
             result.append(", flask return: ").append((int) (100 - player.total_flask_used * 100.0 / player.total_potions_thrown));
             result.append("%\n");
         }
@@ -698,8 +706,10 @@ public class Simulation {
             result.append("Time preparing: ").append(df2.format(prepare_time / total_time * 100)).append("% " +
                     "\n");
         }
+        short_result.append("; potions ").append((int) total_potions_per_h).append(" per hour");
         if (death_time > 0) {
             result.append("Time dead %: ").append(df2.format(death_time / (total_time + death_time) * 100)).append("% \n");
+            short_result.append("; potions ").append((int) total_potions_per_h).append(" per hour");
             //result.append("Spawning time: ").append(df2.format(respawning_time)).append("s \n");
             result.append("Exp/h without deaths: ").append(shorthand((exp / (total_time - ignore_deaths) * 3600))).append(
                     "\n");
@@ -881,6 +891,7 @@ public class Simulation {
         }
         result_info = result.toString();
         skills_info = player.getAllStats() + "\n" + skills_log.toString();
+        short_info = short_result.toString();
         return player;
     }
 

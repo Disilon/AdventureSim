@@ -2380,6 +2380,7 @@ public class UserForm extends JFrame {
                         (player.passives.get(skill).getLvl() - player.passives.get(skill).lvl) * 100});
             }
         }
+        setup.playerclass = name;
         loadSkillLvls(setup);
     }
 
@@ -2593,7 +2594,7 @@ public class UserForm extends JFrame {
         }
     }
 
-    private void migrateSetup(Setup data) {
+    public static void migrateSetup(Setup data) {
         if (data.playerclass.equals("Priest")) {
             if (data.pskill1.equals("Buff Mastery")) data.pskill1 = "Bless Mastery";
             if (data.pskill2.equals("Buff Mastery")) data.pskill2 = "Bless Mastery";

@@ -24,7 +24,7 @@ public class Potion {
             case "mp" -> type_id = 2;
         }
         this.tier = Integer.parseInt(type.substring(4, 5));
-        if (type.length() > 5) {
+        if (type.length() >= 7 && type.charAt(6) == 'I') {
             this.tier += 10;
         }
         this.threshold = threshold;

@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Vector;
 
+import static Disilon.UserForm.migrateSetup;
+
 public class Main {
     public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719, 1724));
     public static boolean balance1 = true;
@@ -32,6 +34,7 @@ public class Main {
     public static DecimalFormat df4;
     public static DecimalFormat df2p;
     public static DecimalFormat dfm;
+    public static DecimalFormat dfe;
     public static final Random random = new Random();
     public static EquipmentData equipmentData = new EquipmentData();
     public static final HashSet<String> log = new HashSet<>();
@@ -43,6 +46,7 @@ public class Main {
         df4 = new DecimalFormat("#.####", Main.dfs);
         dfm = new DecimalFormat("#.0", Main.dfs);
         df2p = new DecimalFormat("#00.00", Main.dfs);
+        dfe = new DecimalFormat("0.00E0", Main.dfs);
         df2p.setMinimumIntegerDigits(2);
         df2p.setMaximumFractionDigits(2);
         df2p.setMinimumFractionDigits(2);
@@ -67,7 +71,32 @@ public class Main {
 
 //        log.add("research");
         if (args.length > 0) {
-            //todo: CLI headless run
+            //CLI
+            ArgParser p = new ArgParser();
+            p.parse(args);
+            if (p.getPositional().size() == 1) {
+                equipmentData.loadEquipment();
+                Setup file;
+                Gson gson = new Gson();
+                try {
+                    File def = new File(p.getPositional().getFirst());
+                    JsonReader reader = new JsonReader(new FileReader(def));
+                    file = gson.fromJson(reader, Setup.class);
+                    migrateSetup(file);
+                    game_version = (int) Double.parseDouble(file.gameversion);
+                    Simulation simulation = new Simulation();
+                    simulation.setupAndRun(file);
+                    if (p.hasFlag("short")) {
+                        System.out.println(simulation.short_info);
+                    } else {
+                        System.out.println(simulation.result_info);
+                    }
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            } else {
+                System.out.println("CLI supports only 1 setup json!");
+            }
         } else {
             try {
                 UserForm uf = new UserForm("Adventure sim " + getVersionFromManifest());
