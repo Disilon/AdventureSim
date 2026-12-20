@@ -133,10 +133,6 @@ public class Player extends Actor {
         this.enablePassives(new String[]{setup.pskill1, setup.pskill2, setup.pskill3, setup.pskill4});
         apply_research_effects();
         this.zone.stats.setGradeCutoff(this);
-        stat_milestone = 0;
-        for (PassiveSkill p : passives.values()) {
-            if (p.class_type && p.lvl >= 120) stat_milestone += 0.04 + 0.002 * (p.lvl - 120);
-        }
     }
 
     public void setupPotions(int id, String type, int threshold) {
@@ -816,7 +812,11 @@ public class Player extends Actor {
             }
         }
         if (!coreStats.isEmpty()) {
-            sb.append("\nCores:\n");
+            sb.append("\nCores:");
+            if (stat_milestone > 0) {
+                sb.append(" flat bonus +").append(df2.format(stat_milestone*100)).append("%");
+            }
+            sb.append("\n");
             for (String core : coreStats.keySet()) {
                 sb.append(core).append(":").append(getBonusType(core, coreStats.get(core).bonus));
                 if (coreStats.get(core).rp > 0) {
@@ -1490,6 +1490,7 @@ public class Player extends Actor {
                 enableSkills("Adventurer");
                 enableSkills("Mage");
                 skills.enableActive("Analyze");
+//                skills.enableActive("Analyze2");
                 skills.enableActive("Taking Notes");
                 skills.enablePassive("Safe Distance");
                 skills.enablePassive("Speedy Analyze");

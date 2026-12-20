@@ -125,9 +125,9 @@ public class Setup implements Serializable {
         this.ml = 218;
         this.cl = 90;
         this.pill = "None";
-        this.potion1 = "HP T3";
+        this.potion1 = "HP T3 Good";
         this.potion1_t = 65;
-        this.potion2 = "MP T3";
+        this.potion2 = "MP T3 Good";
         this.potion2_t = 65;
         this.potion3 = "None";
         this.potion3_t = 65;

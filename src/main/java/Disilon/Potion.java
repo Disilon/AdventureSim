@@ -172,14 +172,30 @@ public class Potion {
         Vector<String> result = new Vector<>();
         result.add("None");
         for (int i = 1; i < 6; i++) {
-            result.add("HP T" + i);
-            result.add("HP T" + i + " I");
+            result.add("HP T" + i + getTierName(i));
+            result.add("HP T" + i + " I" + getTierName(i));
         }
         for (int i = 1; i < 6; i++) {
-            result.add("MP T" + i);
-            result.add("MP T" + i + " I");
+            result.add("MP T" + i + getTierName(i));
+            result.add("MP T" + i + " I" + getTierName(i));
         }
         return result;
+    }
+
+    public static String getTierName(int tier) {
+        return switch (tier) {
+            case 1,11 -> " Basic";
+            case 3,13 -> " Good";
+            case 4,14 -> " Super";
+            case 5,15 -> " Godly";
+            default -> "";
+        };
+    }
+
+    public static String migrateName(String name) {
+        if (name.length() < 5) return name;
+        int tier = Integer.parseInt(name.substring(4, 5));
+        return name + getTierName(tier);
     }
 
     public String getRecordedData(double time) {

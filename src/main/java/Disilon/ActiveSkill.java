@@ -389,7 +389,7 @@ public class ActiveSkill {
             attacker.speed_mult_sum += speed_mult;
             attacker.speed_mult_count += 1;
         }
-        if (name.equals("Analyze")) {
+        if (name.contains("Analyze")) {
             cast = 3 * speed_mult * attacker.cast_speed_mult * cast_mult * attacker.analyze_speed;
             cast *= attacker.pill_cast_speed_mult;
             cast += attacker.zone.stealthDelay() + attacker.freezeDelay();
@@ -484,9 +484,14 @@ public class ActiveSkill {
         if (name.equals("Wait Patiently")) return 0;
         double cost = (mp * mp_mult + mp_additive) * actor.p_mp_cost_mult + actor.p_mp_cost_add;
         cost *= actor.mp_cost_mult * Math.max(0.2, actor.core_manacost);
-        if (element == Element.water) cost *= Math.pow(Math.max(0.2, 1 - actor.finke_bonus), 2); //atm TF is applied twice
-//        if (element == Element.water) cost -= actor.finke_bonus * 2; //atm TF is applied twice
-//        System.out.println(cost);
+        if (element == Element.water) {
+            if (game_version >= 1715) {
+                cost *= Math.max(0.2, 1 - actor.finke_bonus);
+            } else {
+                cost *= Math.pow(Math.max(0.2, 1 - actor.finke_bonus), 2);
+            }
+        }
+        if (name.equals("Weak Attack") || name.equals("Mana Arrow")) cost = mp;
         return cost;
     }
 
@@ -1025,7 +1030,7 @@ public class ActiveSkill {
                 dmg_mult *= (1 - attacker.set_training);
                 atk *= enrage_mult;
                 dmg_mult *= attacker.passives.get("Patient Counter").getBonus(1.0);
-                if (attacker.last_skill != null && attacker.last_skill.name.equals("Drink Tea") && name.equals("Tea Do Ken")) {
+                if (attacker.checkLastSkill("Drink Tea") && name.equals("Tea Do Ken")) {
                     dmg_mult3 *= 1.2;
                 }
                 int calc_hits = overwrite_hits > 0 ? overwrite_hits : hits;
@@ -1096,7 +1101,7 @@ public class ActiveSkill {
                     double ea_mult = dmg_mult * dmg_mult2 * dmg_mult3 * Math.pow(1.1,calc_hits);
                     ea_mult *= dmg_mult1;
                     if (game_version >= 1674) {
-                        total += extra_attack(attacker, defender, ea_mult * (1 - enemy_resist));
+                        total += extra_attack(attacker, defender, def, ea_mult * (1 - enemy_resist));
                     } else {
                         total += extra_attack_bugged(attacker, defender, ea_mult * (1 - enemy_resist));
                     }
@@ -1133,8 +1138,8 @@ public class ActiveSkill {
             attacker.setHp(attacker.hp + total * attacker.vampiric, 1);
         }
         if (attacker.hide_bonus > 0) attacker.hide_bonus = 0;
-        if (this.name.equals("Analyze")) attacker.last_skill = this;
-        if (owner.name.equals("Dark Reaper") && !name.equals("Dark Revenge")) {
+        if (this.name.contains("Analyze")) attacker.last_skill = this;
+        if (name.equals("Dark Blast")) {
             enrage_mult += 0.01;
         }
         return total;
@@ -1175,8 +1180,7 @@ public class ActiveSkill {
         return dmg;
     }
 
-    public double extra_attack(Actor attacker, Actor defender, double dmg_mult) {
-        double def = defender.getDef();
+    public double extra_attack(Actor attacker, Actor defender, double def, double dmg_mult) {
         double dmg = attacker.passives.get("Extra Attack").getBonus() * 100;
         double atk = attacker.getAtk() + attacker.getWater();
         atk = applyCrit(attacker, defender, atk, true);

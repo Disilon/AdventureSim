@@ -15,7 +15,7 @@ import static Disilon.Main.log;
 public class Actor extends ActorStats {
     ActiveSkill weak_a = new ActiveSkill(this, "Weak Attack", 1, 54, 66, 1, 0, 1, 1, Scaling.atk, Element.phys,
             false, false);
-    ActiveSkill weak_i = new ActiveSkill(this, "Weak Magic Arrow", 1, 55.8, 68.2, 1, 1, 1, 1, Scaling.intel, Element.magic,
+    ActiveSkill weak_i = new ActiveSkill(this, "Mana Arrow", 1, 55.8, 68.2, 1, 1, 1, 1, Scaling.intel, Element.magic,
             false, false);
     ActiveSkill counter_strike_log = new ActiveSkill(this, "Counter Strike");
     ActiveSkill counter_dodge_log = new ActiveSkill(this, "Counter Dodge");
@@ -562,6 +562,10 @@ public class Actor extends ActorStats {
         critical_poison = passives.get("Critical Poison").enabled;
         gear_crit += passives.get("Critical Poison").getBonus();
 
+        stat_milestone = 0;
+        for (PassiveSkill p : passives.values()) {
+            if (p.class_type && p.lvl >= 120) stat_milestone += 0.04 + 0.002 * (p.lvl - 120);
+        }
         if (cores != null) {
             for (int id : cores.keySet()) {
                 cores.get(id).applyStats(this, id);
@@ -941,10 +945,16 @@ public class Actor extends ActorStats {
     }
 
     public double getAvgStats() {
+        if (game_version < 1724 && checkLastSkill("Bless")) {
+            return getAvgStats_no_buffs();
+        }
         return (getAtk() + getDef() + getIntel() + getResist() + getSpeed() + getHit()) / 6;
     }
 
     public double getAvgAtkInt() {
+        if (game_version < 1724 && checkLastSkill("Bless")) {
+            return getAvgAtkInt_no_buffs();
+        }
         return (getAtk() + getIntel()) / 2;
     }
 

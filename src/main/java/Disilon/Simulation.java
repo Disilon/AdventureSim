@@ -381,7 +381,7 @@ public class Simulation {
                                 if (player.casting.heal) {
                                     healed += player.hp - previous_hp;
                                 }
-                                if (player.casting.name.equals("Analyze")) {
+                                if (player.casting.name.contains("Analyze")) {
                                     player.zone.stats.recordAnalyze(player.zone.enemies[0], player);
                                     player.tick_buffs(true);
                                     player.zone.enemies[0].setHp(0);
@@ -427,7 +427,7 @@ public class Simulation {
                                 double nuts = player.zone.level * 0.005;
                                 nuts *= player.getSquirrelMult(player.zone.level);
                                 nuts *= item_drop;
-                                if (player.last_skill.name.equals("Careful Shot")) nuts *= 1.5;
+                                if (player.checkLastSkill("Careful Shot")) nuts *= 1.5;
                                 player.zone.stats.nuts += nuts;
                             }
                             if (player.enemy_min_lvl_enabled && (game_version == 1638 || game_version >= 1658 || !enemy.name.equals("Squirrel Mage"))) {
@@ -440,14 +440,17 @@ public class Simulation {
                                 player.zone.squirrel_counter++;
                             }
                             player.zone.stats.recordKill(enemy);
-                            if (!player.last_skill.name.equals("Analyze") || game_version >= 1648) {
+                            if (!player.last_skill.name.contains("Analyze") || game_version >= 1648) {
                                 if (player.lvling) {
                                     player.levelActives();
                                     player.levelTF(enemy);
                                 }
                             }
-                            if (!player.last_skill.name.equals("Analyze")) {
+                            if (!player.last_skill.name.contains("Analyze")) {
                                 player.zone.stats.recordOverkill(enemy, player, base_overkill, extra_reward);
+                            }
+                            if (player.last_skill.name.equals("Analyze2")) {
+                                player.zone.stats.recordOverkill(enemy, player, enemy.getHp_max()/10, extra_reward);
                             }
                             if (log.contains("enemy_death_stat") && enemy.casting != null) {
                                 System.out.println(enemy.name + " died while " + "casting " + enemy.casting.name + " cast time left: " +
@@ -585,7 +588,7 @@ public class Simulation {
             if (cap_time > 0 && player.active_skills.get("Onion Wave").enabled) {
                 cap_time = Math.min(cap_time, 10 - time_to_respawn);
             }
-            if (cap_time > 0 && player.last_skill != null && !player.last_skill.name.equals("Analyze")) {
+            if (cap_time > 0 && !player.checkLastSkill("Analyze")) {
                 if (!player.zone.enemies[0].name.equals("Squirrel Mage")) {
                     delay_left += cap_time;
 //                    System.out.println("cap_time: " + cap_time + "; delay_left: " + delay_left + "; time:" + (time+delay_left));

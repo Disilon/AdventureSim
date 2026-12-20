@@ -704,7 +704,7 @@ public class Enemy extends Actor {
             }
             case "Dark Reaper" -> {
                 if (this.hasDebuff("Sand")) return active_skills.get("Dark Revenge");
-                return roll < 50 ? active_skills.get("Dark Slash") : active_skills.get("Fire Slash");
+                return roll < 50 ? active_skills.get("Dark Blast") : active_skills.get("Fire Slash");
             }
             default -> {
                 return getRandomSkill();

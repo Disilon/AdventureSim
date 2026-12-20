@@ -246,6 +246,8 @@ public class SkillData {
                 Element.magic, false, false);
         addActive("Analyze", 1, 250, 250, 0, 50, 2.8, 0.6, Scaling.intel,
                 Element.magic, false, false);
+        addActive("Analyze2", 1, 125, 125, 0, 50, 2.8, 0.6, Scaling.intel,
+                Element.magic, false, false);
         addActive("Taking Notes", 1, 0, 0, 0, 99, 2, 2, Scaling.atk,
                 Element.none, false, false);
         active_skills.get("Taking Notes").addBuff("Taking Notes", 1, 1.4);
@@ -350,12 +352,12 @@ public class SkillData {
         active_skills.get("Electric Beam").addDebuff("Resist Break", 3, 0.25);
         addActive("Magic Blast", 1, 270, 330, 1.8, 100, 1.5, 1.5, Scaling.intel,
                 Element.light,false, false);
-        addActive("Fire Slash", 1, 199.8, 244.2, 1, 71, 0.9, 0.9, Scaling.atk,
-                Element.fire,true, false);
+        addActive("Fire Slash", 1, 199.8, 244.2, 1, 60, 0.9, 0.9, Scaling.atk,
+                Element.fire,false, false);
         addActive("Bloody Slash", 1, 199.8, 244.2, 1.5, 71, 1.2, 1, Scaling.atk,
                 Element.water,true, false);
-        addActive("Dark Blast", 1, 315, 385, 1, 150, 1.7, 1.7, Scaling.intel,
-                Element.dark,true, false);
+        addActive("Dark Blast", 1, 315, 385, 1, 90, 1.7, 1.7, Scaling.intel,
+                Element.dark,false, false);
         addActive("Dark Revenge", 1, 599.4, 732.6, 99, 0, 2.5, 2.5, Scaling.intel,
                 Element.dark,true, false);
         addActive("Poison Cloud", 1, 36, 44, 9.99, 20, 1.0, 1.0, Scaling.atk, Element.phys, true, false);

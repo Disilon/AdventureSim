@@ -21,7 +21,7 @@ import java.util.Random;
 import java.util.Vector;
 
 public class Main {
-    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719));
+    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719, 1724));
     public static boolean balance1 = true;
     public static boolean balance2 = true;
     public static boolean balance3 = false;
@@ -66,10 +66,14 @@ public class Main {
 //        log.add("dot_dmg");
 
 //        log.add("research");
-        try {
-            UserForm uf = new UserForm("Adventure sim " + getVersionFromManifest());
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (args.length > 0) {
+            //todo: CLI headless run
+        } else {
+            try {
+                UserForm uf = new UserForm("Adventure sim " + getVersionFromManifest());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 

@@ -310,13 +310,14 @@ public class MonsterStatData {
         StringBuilder pe = new StringBuilder();
         double research_bonus = 1 + p.core_drop_research;
 
-        if (p.active_skills.get("Analyze").used > 0) {
+        if (p.active_skills.get("Analyze").used > 0 || p.active_skills.get("Analyze2").used > 0) {
             sb.append("Analyzed: \n");
             for (String name : analyzed.keySet()) {
                 sb.append(name).append(": ").append(df2.format(analyzed.get(name)));
                 sb.append("\n");
             }
-        } else {
+        }
+        if (p.active_skills.get("Analyze").used == 0){
             sb.append("Cores: \n");
             for (String name : cores.keySet()) {
                 LinkedHashMap<String,Double> grades = new LinkedHashMap<>();

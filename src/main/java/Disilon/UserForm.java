@@ -304,17 +304,20 @@ public class UserForm extends JFrame {
         gbc.anchor = GridBagConstraints.EAST;
         SkillPanel.add(MLLabel, gbc);
         ML = createCustomSpinner(120, 1, 10000, 1);
+        MLLabel.setToolTipText("Main adventure level");
+        ML.setToolTipText("Main adventure level");
         gbc = new GridBagConstraints();
         gbc.gridx = 4;
         gbc.gridy = 0;
         SkillPanel.add(ML, gbc);
         ML_p = new JFormattedTextField(df2p);
+        ML_p.setToolTipText("% to the next level");
+        ML_p.setColumns(5);
         gbc = new GridBagConstraints();
         gbc.gridx = 5;
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.ipadx = 5;
-//        gbc.ipady = 3;
+//        gbc.ipadx = 5;
         SkillPanel.add(ML_p, gbc);
         CLLabel = new JLabel();
         CLLabel.setText("CL: ");
@@ -324,17 +327,20 @@ public class UserForm extends JFrame {
         gbc.anchor = GridBagConstraints.EAST;
         SkillPanel.add(CLLabel, gbc);
         CL = createCustomSpinner(62, 0, 10000, 1);
+        CLLabel.setToolTipText("Class level");
+        CL.setToolTipText("Class level");
         gbc = new GridBagConstraints();
         gbc.gridx = 4;
         gbc.gridy = 1;
         SkillPanel.add(CL, gbc);
         CL_p = new JFormattedTextField(df2p);
+        CL_p.setToolTipText("% to the next level");
+        CL_p.setColumns(5);
         gbc = new GridBagConstraints();
         gbc.gridx = 5;
         gbc.gridy = 1;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.ipadx = 5;
-//        gbc.ipady = 3;
+//        gbc.ipadx = 5;
         SkillPanel.add(CL_p, gbc);
 
         ClassLabel = new JLabel();
@@ -421,6 +427,7 @@ public class UserForm extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         SkillPanel.add(Potion1, gbc);
         Potion1_t = new JSpinner(new SpinnerNumberModel(50, 25, 95, 5));
+        Potion1_t.setToolTipText("Potion threshold, %");
         gbc = new GridBagConstraints();
         gbc.gridx = 2;
         gbc.gridy = element_row;
@@ -438,6 +445,7 @@ public class UserForm extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         SkillPanel.add(Potion2, gbc);
         Potion2_t = new JSpinner(new SpinnerNumberModel(50, 25, 95, 5));
+        Potion2_t.setToolTipText("Potion threshold, %");
         gbc = new GridBagConstraints();
         gbc.gridx = 4;
         gbc.gridy = element_row;
@@ -455,6 +463,7 @@ public class UserForm extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         SkillPanel.add(Potion3, gbc);
         Potion3_t = new JSpinner(new SpinnerNumberModel(50, 25, 95, 5));
+        Potion3_t.setToolTipText("Potion threshold, %");
         gbc = new GridBagConstraints();
         gbc.gridx = 6;
         gbc.gridy = element_row;
@@ -736,6 +745,7 @@ public class UserForm extends JFrame {
         SetSetup = new JCheckBox();
         SetSetup.setSelected(true);
         SetSetup.setText("Use chest and accessory 1 values for full set");
+        SetSetup.setToolTipText("Synchronize changes for whole set / multiple cores");
         gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = element_row;
@@ -1170,6 +1180,7 @@ public class UserForm extends JFrame {
 
         Update_lvls = new JButton();
         Update_lvls.setText("Update lvls from sim");
+        Update_lvls.setToolTipText("Enable \"Gain exp...\" and Simulate first to get leveling data. Switching tabs clears leveling data.");
         gbc = new GridBagConstraints();
         gbc.gridx = element_column;
         gbc.gridy = element_row;
@@ -1313,6 +1324,7 @@ public class UserForm extends JFrame {
         LeftPanel.add(AlchemyProgress, gbc);
         row += 1;
         AlchemyConsumptionBased = new JCheckBox("Use cons. progress");
+        AlchemyConsumptionBased.setToolTipText("if enabled, you'll use your sidecrafting time to sustain potions/pills used first");
         gbc = new GridBagConstraints();
         gbc.gridx = column;
         gbc.gridy = row;
@@ -1330,6 +1342,8 @@ public class UserForm extends JFrame {
         gbc.insets = new Insets(5, 5, 0, 5);
         LeftPanel.add(label27_1, gbc);
         Alchemist_CL = new JSpinner(new SpinnerNumberModel(0, 0, 200, 1));
+        label27_1.setToolTipText("used for Alchemist milestones bonus");
+        Alchemist_CL.setToolTipText("used for Alchemist milestones bonus");
         gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 7;
@@ -1361,6 +1375,8 @@ public class UserForm extends JFrame {
         gbc.insets = new Insets(5, 5, 0, 5);
         LeftPanel.add(rp_balance_l, gbc);
         Rp_balance = new JSpinner(new SpinnerNumberModel(1000, 0, 1000000000, 1000));
+        rp_balance_l.setToolTipText("used for research sustain (can be set to high number, if you don't have sustain problems)");
+        Rp_balance.setToolTipText("used for research sustain (can be set to high number, if you don't have sustain problems)");
         gbc = new GridBagConstraints();
         gbc.gridx = 1;
         gbc.gridy = 9;
@@ -1410,6 +1426,12 @@ public class UserForm extends JFrame {
         gbc.gridy = row + 1;
         gbc.anchor = GridBagConstraints.NORTH;
         LeftPanel.add(Hard_reward, gbc);
+        Hard_hp_l.setToolTipText("Can be used for balance testing, don't touch otherwise");
+        Hard_hp.setToolTipText("Can be used for balance testing, don't touch otherwise");
+        Hard_stats_l.setToolTipText("Can be used for balance testing, don't touch otherwise");
+        Hard_stats.setToolTipText("Can be used for balance testing, don't touch otherwise");
+        Hard_reward_l.setToolTipText("Can be used for balance testing, don't touch otherwise");
+        Hard_reward.setToolTipText("Can be used for balance testing, don't touch otherwise");
 
         row = 12;
 
@@ -1431,6 +1453,7 @@ public class UserForm extends JFrame {
         row++;
         row++;
         final JLabel label29 = new JLabel("Bestiary");
+        label29.setToolTipText("Times analyzed or number of boss kills (for boss)");
         gbc = new GridBagConstraints();
         gbc.gridx = column;
         gbc.gridy = row;
@@ -1453,6 +1476,7 @@ public class UserForm extends JFrame {
         gbc.insets = new Insets(5, 0, 0, 0);
         LeftPanel.add(label28, gbc);
         final JLabel label28_1 = new JLabel("lvl");
+        label28_1.setToolTipText("Research level, progress to next added as decimal part");
         gbc = new GridBagConstraints();
         gbc.gridx = 4;
         gbc.gridy = row;
@@ -1460,6 +1484,8 @@ public class UserForm extends JFrame {
         gbc.insets = new Insets(5, 0, 0, 0);
         LeftPanel.add(label28_1, gbc);
         final JLabel label28_2 = new JLabel("weight");
+        label28_2.setToolTipText("Weight 0 - don't research. Negative weight - highest priority, stops at -weight level. Positive weight - " +
+                "higher weight/time researched first");
         gbc = new GridBagConstraints();
         gbc.gridx = 5;
         gbc.gridy = row;
@@ -1763,7 +1789,6 @@ public class UserForm extends JFrame {
                             setup.result_essential = simulation.result_info;
                             setup.result_skills = simulation.skills_info;
                             setup.result_lvling = simulation.lvling_info;
-                            setup.stats = simulation.player.getAllStats();
                             setup.alchemist_lvl = simulation.player.alchemist_lvl;
                             setup.highest_cl = simulation.player.highest_cl;
                         }
@@ -2595,9 +2620,11 @@ public class UserForm extends JFrame {
             data.actives_lvls.put("Stun Shot", data.actives_lvls.get("Trap"));
         }
         if (data.stats != null) {
-            data.result_skills = data.stats + "\n" + data.result_skills;
             data.stats = null;
         }
+        if (data.potion1.length() < 9) data.potion1 = Potion.migrateName(data.potion1);
+        if (data.potion2.length() < 9) data.potion2 = Potion.migrateName(data.potion2);
+        if (data.potion3.length() < 9) data.potion3 = Potion.migrateName(data.potion3);
         if (data.chest_name.equals("Windy Chest Piece")) data.chest_name = "Aim Chest Piece";
         if (data.pants_name.equals("Windy Pants")) data.pants_name = "Aim Pants";
         if (data.helmet_name.equals("Windy Hat")) data.helmet_name = "Aim Hat";
@@ -2867,6 +2894,11 @@ public class UserForm extends JFrame {
         gbc.insets = new Insets(0, 5, 0, 5);
         LeftPanel.add(label, gbc);
         JSpinner spinner_lvl = createCustomSpinner(0, 0, 1000000, 1.0);
+        if (name.equals("Dark Reaper")) {
+            spinner_lvl.setToolTipText("Number of boss kills");
+        } else {
+            spinner_lvl.setToolTipText("Times analyzed");
+        }
         spinner_lvl.setName(name);
         bestiary.put(name, spinner_lvl);
         gbc = new GridBagConstraints();
@@ -2898,7 +2930,6 @@ public class UserForm extends JFrame {
         JSpinner spinner_lvl = createCustomSpinner(start_value, min_value, max_value, 1.0);
         spinner_lvl.setName(name);
         research_l.put(name, spinner_lvl);
-        if (name.equals("Max CL")) spinner_lvl.setToolTipText("Also used as your max CL for training set bonus");
         gbc = new GridBagConstraints();
         gbc.gridx = x + 1;
         gbc.gridy = y;
@@ -2913,11 +2944,13 @@ public class UserForm extends JFrame {
         JSpinner spinner_w = createCustomSpinner(0, min_value, max_value, 1.0);
         spinner_w.setName(name + "_w");
         research_w.put(name, spinner_w);
-        if (name.equals("Research slot")) {
-            spinner_w.setToolTipText("+1 slot if current RP > hours(this) * additional cost. \n" +
-                    "Negative numbers will prioritize this up to -weight lvl");
-        }
-        if (name.equals("Research speed")) spinner_w.setToolTipText("Won't be researched if rp < 1000");
+//        if (name.equals("Research slot")) {
+//            spinner_w.setToolTipText("+1 slot if current RP > hours(this) * additional cost. \n" +
+//                    "Negative numbers will prioritize this up to -weight lvl");
+//        }
+//        if (name.equals("Research spd")) spinner_w.setToolTipText("Won't be researched if rp < 1000");
+        spinner_w.setToolTipText("Weight 0 - don't research. Negative weight - highest priority, stops at -weight level. Positive weight - " +
+                "higher weight/time researched first");
         gbc = new GridBagConstraints();
         gbc.gridx = x + 2;
         gbc.gridy = y;
@@ -2987,7 +3020,7 @@ public class UserForm extends JFrame {
 
         JSpinner lvl = new JSpinner(new SpinnerNumberModel(5, 1, 15, 1));
         c.lvl = lvl;
-        grade.setToolTipText("Core lvl");
+        lvl.setToolTipText("Core lvl");
         gbc = new GridBagConstraints();
         gbc.gridx = x + 2;
         gbc.gridy = y;
