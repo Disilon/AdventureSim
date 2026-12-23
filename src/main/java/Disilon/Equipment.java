@@ -394,7 +394,7 @@ public class Equipment {
                 }
                 case "IronBar" -> {
                     addToMap(map,"Refined Iron","amount", amount);
-                    double m1 = amount / ref_c * 10;
+                    double m1 = amount / ref_s * 10;
                     addToMap(map,"Refined Iron","time", m1/10 * 40 / c_spd);
                     heat += m1/10*100;
                     addToMap(map,"Iron Bar","amount", m1);
@@ -404,7 +404,7 @@ public class Equipment {
                 }
                 case "BronzeBar" -> {
                     addToMap(map,"Refined Bronze","amount", amount);
-                    double m1 = amount / ref_c * 15;
+                    double m1 = amount / ref_s * 15;
                     addToMap(map,"Refined Bronze","time", m1/15 * 60 / c_spd);
                     heat += m1/15*150;
                     addToMap(map,"Bronze Bar","amount", m1);
@@ -415,7 +415,7 @@ public class Equipment {
                 }
                 case "CobaltBar" -> {
                     addToMap(map,"Refined Cobalt","amount", amount);
-                    double m1 = amount / ref_c * 20;
+                    double m1 = amount / ref_s * 20;
                     addToMap(map,"Refined Cobalt","time", m1/20 * 80 / c_spd);
                     heat += m1/20*200;
                     addToMap(map,"Cobalt Bar","amount", m1);
@@ -425,7 +425,7 @@ public class Equipment {
                 }
                 case "GoldBar" -> {
                     addToMap(map,"Refined Gold","amount", amount);
-                    double m1 = amount / ref_c * 20;
+                    double m1 = amount / ref_s * 20;
                     addToMap(map,"Refined Gold","time", m1/20 * 100 / c_spd);
                     heat += m1/20*250;
                     addToMap(map,"Gold Bar","amount", m1);

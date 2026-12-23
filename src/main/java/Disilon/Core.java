@@ -30,6 +30,12 @@ public class Core {
         if (enabled && !name.equals("None")) {
             double bonus = getBonus(actor, id);
             double m = 1 + actor.stat_milestone;
+            if (game_version == 1724) {
+                if (isFlat() && !name.equals("Dark Reaper")) {
+                    bonus += getFlatBonus() * actor.stat_milestone;
+                }
+                m = 1;
+            }
             switch (name) {
                 case "Slime" -> {
                     actor.core_intdam += bonus / 100;

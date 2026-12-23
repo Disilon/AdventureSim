@@ -82,6 +82,7 @@ public class Setup implements Serializable {
     int rp_balance;
     boolean offline;
     double r_spd_bonus;
+    double craft_statue;
     double hard_hp;
     double hard_stats;
     double hard_reward;
@@ -956,5 +957,13 @@ public class Setup implements Serializable {
 
     public void setStat_milestone(double stat_milestone) {
         this.stat_milestone = stat_milestone;
+    }
+
+    public double getCraft_statue() {
+        return craft_statue;
+    }
+
+    public void setCraft_statue(double craft_statue) {
+        this.craft_statue = craft_statue;
     }
 }

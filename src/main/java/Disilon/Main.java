@@ -23,7 +23,7 @@ import java.util.Vector;
 import static Disilon.UserForm.migrateSetup;
 
 public class Main {
-    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719, 1724));
+    public static Vector<Integer> availableVersions = new Vector<>(List.of(1705, 1707, 1715, 1719, 1724, 1725));
     public static boolean balance1 = true;
     public static boolean balance2 = true;
     public static boolean balance3 = false;

@@ -135,6 +135,7 @@ public class UserForm extends JFrame {
     private JSpinner Milestone;
     private JSpinner Alchemist_CL;
     private JSpinner R_spd_bonus;
+    private JSpinner Craft_statue;
     private JSpinner Rp_balance;
     private JButton Run;
     private JButton Run_with_log;
@@ -1351,6 +1352,7 @@ public class UserForm extends JFrame {
         LeftPanel.add(Alchemist_CL, gbc);
 
         final JLabel r_spd = new JLabel("RS statue %");
+        r_spd.setToolTipText("Halloween 2025 statue");
         gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 8;
@@ -1358,7 +1360,8 @@ public class UserForm extends JFrame {
         gbc.anchor = GridBagConstraints.NORTH;
         gbc.insets = new Insets(5, 5, 0, 5);
         LeftPanel.add(r_spd, gbc);
-        R_spd_bonus = createCustomSpinner(0, 0, 1000, 0.5);
+        R_spd_bonus = createCustomSpinner(0, 0, 20, 0.5);
+        R_spd_bonus.setToolTipText("Halloween 2025 statue");
         gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 9;
@@ -1386,6 +1389,39 @@ public class UserForm extends JFrame {
 
         column = 0;
         row = 10;
+        final JLabel Craft_statue_l = new JLabel("Craft statue %");
+        Craft_statue_l.setToolTipText("Christmas 2026 statue");
+        gbc = new GridBagConstraints();
+        gbc.gridx = column;
+        gbc.gridy = row;
+        gbc.anchor = GridBagConstraints.NORTH;
+        gbc.insets = new Insets(5, 5, 0, 5);
+        LeftPanel.add(Craft_statue_l, gbc);
+        Craft_statue = createCustomSpinner(0, 0, 10, 0.25);
+        Craft_statue.setToolTipText("Christmas 2026 statue");
+        gbc = new GridBagConstraints();
+        gbc.gridx = column;
+        gbc.gridy = row + 1;
+        gbc.anchor = GridBagConstraints.NORTH;
+        LeftPanel.add(Craft_statue, gbc);
+
+        final JLabel Highest_cl_l = new JLabel("Highest CL");
+        gbc = new GridBagConstraints();
+        gbc.gridx = column + 2;
+        gbc.gridy = row;
+        gbc.anchor = GridBagConstraints.NORTH;
+        gbc.insets = new Insets(5, 5, 0, 5);
+        LeftPanel.add(Highest_cl_l, gbc);
+        Highest_cl = createCustomSpinner(0, 0, 200, 1);
+        Highest_cl.setToolTipText("used for Training set secondary bonus for t3 or lower");
+        gbc = new GridBagConstraints();
+        gbc.gridx = column + 2;
+        gbc.gridy = row + 1;
+        gbc.anchor = GridBagConstraints.NORTH;
+        LeftPanel.add(Highest_cl, gbc);
+
+        column = 0;
+        row = 12;
         final JLabel Hard_hp_l = new JLabel("Hard hp %");
         gbc = new GridBagConstraints();
         gbc.gridx = column;
@@ -1433,22 +1469,6 @@ public class UserForm extends JFrame {
         Hard_reward_l.setToolTipText("Can be used for balance testing, don't touch otherwise");
         Hard_reward.setToolTipText("Can be used for balance testing, don't touch otherwise");
 
-        row = 12;
-
-        final JLabel Highest_cl_l = new JLabel("Highest CL");
-        gbc = new GridBagConstraints();
-        gbc.gridx = column + 2;
-        gbc.gridy = row;
-        gbc.anchor = GridBagConstraints.NORTH;
-        gbc.insets = new Insets(5, 5, 0, 5);
-        LeftPanel.add(Highest_cl_l, gbc);
-        Highest_cl = createCustomSpinner(0, 0, 200, 1);
-        Highest_cl.setToolTipText("used for Training set secondary bonus for t3 or lower");
-        gbc = new GridBagConstraints();
-        gbc.gridx = column + 2;
-        gbc.gridy = row + 1;
-        gbc.anchor = GridBagConstraints.NORTH;
-        LeftPanel.add(Highest_cl, gbc);
 
         row++;
         row++;
@@ -2501,6 +2521,7 @@ public class UserForm extends JFrame {
         data.mh_tier = (Equipment.Quality) MH_tier.getSelectedItem();
         data.milestone = Double.parseDouble(Milestone.getValue().toString());
         data.r_spd_bonus = Double.parseDouble(R_spd_bonus.getValue().toString());
+        data.craft_statue = Double.parseDouble(Craft_statue.getValue().toString());
         data.ml = ((int) Double.parseDouble(ML.getValue().toString()) + Double.parseDouble(ML_p.getValue().toString()) / 100);
         data.necklace_lvl = (int) Double.parseDouble(Necklace_lvl.getValue().toString());
         data.necklace_name = Necklace_name.getSelectedItem().toString();
@@ -2818,6 +2839,7 @@ public class UserForm extends JFrame {
         Alchemist_CL.setValue(data.alchemist_lvl);
         Milestone.setValue(data.milestone);
         R_spd_bonus.setValue(data.r_spd_bonus);
+        Craft_statue.setValue(data.craft_statue);
         ML.setValue((int) data.ml);
         ML_p.setValue((data.ml - (int) data.ml) * 100);
         Highest_cl.setValue(data.highest_cl);

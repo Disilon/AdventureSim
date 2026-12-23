@@ -95,6 +95,7 @@ public class Player extends Actor {
         this.milestone_exp_mult = setup.milestone / 100;
         this.old_milestone_exp_mult = this.milestone_exp_mult;
         this.r_spd_bonus = setup.r_spd_bonus / 100;
+        this.craft_statue = setup.craft_statue / 100;
         this.disableAllActives();
         for (String skill : setup.passives_lvls.keySet()) {
             if (passives.containsKey(skill)) {
@@ -1229,18 +1230,21 @@ public class Player extends Actor {
 
     public double getCraftingSpeed() {
         double craft_spd = 1 + 0.01 * passives.get("Crafting").lvl;
+        craft_spd *= 1 + craft_statue;
         craft_spd *= (1 + 0.01 * research_lvls.getOrDefault("Crafting spd", 0.0).intValue());
         return craft_spd;
     }
 
     public double getSmithingSpeed() {
         double craft_spd = 1 + 0.01 * passives.get("Smithing").lvl;
+        craft_spd *= 1 + craft_statue;
         craft_spd *= (1 + 0.01 * research_lvls.getOrDefault("Smithing spd", 0.0).intValue());
         return craft_spd;
     }
 
     public double getAlchemySpeed() {
         double craft_spd = 1 + 0.01 * passives.get("Alchemy").lvl;
+        craft_spd *= 1 + craft_statue;
         craft_spd *= (1 + 0.01 * research_lvls.getOrDefault("Alchemy spd", 0.0).intValue());
         if (alchemist_lvl >= 90) {
             craft_spd *= 1 + 0.0000125 * Math.pow(alchemist_lvl, 2);

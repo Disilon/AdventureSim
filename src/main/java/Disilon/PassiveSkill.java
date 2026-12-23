@@ -202,28 +202,18 @@ public class PassiveSkill {
 
     public void gainCraftingExp(double time) {
         Player p = (Player) owner;
-        int crafting_lvl = owner.passives.get("Crafting").lvl;
-        int smithing_lvl = owner.passives.get("Smithing").lvl;
-        int alchemy_lvl = owner.passives.get("Alchemy").lvl;
         double s_mult = 1;
         double e_mult = 1;
         if (name.equals("Crafting")) {
-            s_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Crafting spd", 0.0).intValue();
-            s_mult *= 1 + 0.01 * crafting_lvl;
+            s_mult = p.getCraftingSpeed();
             e_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Crafting exp", 0.0).intValue();
         }
         if (name.equals("Smithing")) {
-            s_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Smithing spd", 0.0).intValue();
-            s_mult *= 1 + 0.01 * smithing_lvl;
+            s_mult = p.getSmithingSpeed();
             e_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Smithing exp", 0.0).intValue();
         }
         if (name.equals("Alchemy")) {
-            s_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Alchemy spd", 0.0).intValue();
-            s_mult *= 1 + 0.01 * alchemy_lvl;
-
-            if (p.alchemist_lvl >= 90) {
-                s_mult *= 1 + 0.0000125 * Math.pow(p.alchemist_lvl, 2);
-            }
+            s_mult = p.getAlchemySpeed();
             e_mult = 1 + 0.01 * owner.research_lvls.getOrDefault("Alchemy exp", 0.0).intValue();
         }
         exp += time * 0.25 * p.getSidecraftingSpeed() * s_mult * e_mult;
