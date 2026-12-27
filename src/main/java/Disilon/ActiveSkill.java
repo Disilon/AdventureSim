@@ -1139,7 +1139,7 @@ public class ActiveSkill {
         }
         if (attacker.hide_bonus > 0) attacker.hide_bonus = 0;
         if (this.name.contains("Analyze")) attacker.last_skill = this;
-        if (name.equals("Dark Blast")) {
+        if (name.equals("Dark Blast") || (game_version >= 1725 && name.equals("Fire Slash"))) {
             enrage_mult += 0.01;
         }
         return total;

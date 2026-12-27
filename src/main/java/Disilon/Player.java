@@ -1205,7 +1205,7 @@ public class Player extends Actor {
     public int getBestiaryMedals(double threshold) {
         int count = 0;
         for (double value : bestiary.values()) {
-            if (value > threshold) {
+            if (value >= threshold) {
                 count++;
             }
         }
